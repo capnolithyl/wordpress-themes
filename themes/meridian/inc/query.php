@@ -7,9 +7,21 @@ function meridian_query_type($query){
  if($query->is_tax()){ $term=$query->get_queried_object();if($term){$tax=get_taxonomy($term->taxonomy);$types=$tax->object_type??[];if(count($types)===1&&in_array($types[0],meridian_orderable_types(),true))return $types[0];}}
  return '';
 }
+// A category selection on the CPT archive is independent of taxonomy rewrite rules.
+add_filter('query_vars',function($vars){$vars[]='md_category';return $vars;});
+function meridian_archive_filter_id($type,$value): int {
+    if(!in_array($type,array_keys(meridian_types()),true)||!is_scalar($value)||!preg_match('/^[1-9][0-9]*$/D',(string)$value))return 0;
+    $term=get_term((int)$value,meridian_taxonomy($type));
+    return $term && !is_wp_error($term) ? (int)$term->term_id : 0;
+}
 add_action('pre_get_posts',function($q){
  if(is_admin()||!$q->is_main_query()||$q->is_feed()||$q->is_search()||$q->is_singular())return;
  $type=meridian_query_type($q);if(!$type)return;
+ if($q->is_post_type_archive($type) && ($term=meridian_archive_filter_id($type,$q->get('md_category')))){
+    $existing=$q->get('tax_query');
+    $filter=['taxonomy'=>meridian_taxonomy($type),'field'=>'term_id','terms'=>[$term],'include_children'=>true];
+    $q->set('tax_query', $existing ? ['relation'=>'AND',$existing,$filter] : [$filter]);
+ }
  $q->set('meridian_order',$type);$q->set('ignore_sticky_posts',true);
  $q->set('posts_per_page',max(1,min(60,(int)meridian_type_setting($type,'md_archive_count',12))));
 });

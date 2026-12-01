@@ -6,6 +6,7 @@ $root=dirname(__DIR__,2).'/themes/meridian';
 $actions=[];$filters=[];$types=['post'=>(object)['name'=>'post','labels'=>(object)['name'=>'Posts'],'cap'=>(object)['edit_posts'=>'edit_posts','edit_others_posts'=>'edit_others_posts']]];$taxes=['category'];$groups=[];$blocks=[];$patterns=[];$options_pages=[];$store=[];$admin=true;
 function add_shortcode($tag,$callback){$GLOBALS['shortcodes'][$tag]=$callback;}
 function get_page_by_path(...$args){return null;}
+function get_term($id,$tax){return $id===7&&$tax==='md_ministry_cat'?(object)['term_id'=>7]:null;}
 function add_action($hook,$callback,$priority=10,$args=1){$GLOBALS['actions'][$hook][$priority][]=$callback;}
 function add_filter($hook,$callback,$priority=10,$args=1){$GLOBALS['filters'][$hook][$priority][]=$callback;}
 function do_action($hook,...$args){$c=$GLOBALS['actions'][$hook]??[];ksort($c);foreach($c as $set)foreach($set as $fn)$fn(...$args);}
@@ -32,4 +33,7 @@ assert_that(meridian_site('md_site_name','Real parish')==='Real parish','Showcas
 $store['meridian_showcase_enabled']=1;assert_that(meridian_site('md_site_name','Real parish')==='St. Anselm','Opt-in fictional identity');
 $store['meridian_site_md_site_name']='Real parish';assert_that(meridian_site('md_site_name')==='Real parish','ACF content takes priority');unset($store['meridian_site_md_site_name']);
 define('ACF_PRO',true);assert_that(!meridian_showcase_active(),'Showcase fallbacks disabled with ACF Pro');
+assert_that(meridian_archive_filter_id('md_ministry','7')===7,'Valid ministry archive filter');
+assert_that(meridian_archive_filter_id('md_staff','7')===0,'Cross-taxonomy filter rejected');
+assert_that(meridian_archive_filter_id('md_ministry','7abc')===0 && meridian_archive_filter_id('md_ministry',[7])===0,'Malformed category filter rejected');
 echo 'PASS: 2 CPTs, 3 taxonomies, 18 blocks, 10 patterns, 6 settings pages, '.count($seen).' unique ACF field keys; token, permission, and image fallbacks.' . PHP_EOL;
