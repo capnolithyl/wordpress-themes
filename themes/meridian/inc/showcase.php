@@ -7,6 +7,33 @@ if (!defined('ABSPATH')) exit;
 function meridian_showcase_active(): bool {
     return (bool) get_option('meridian_showcase_enabled') && !(defined('ACF_PRO') && ACF_PRO);
 }
+
+function meridian_showcase_is_home(): bool {
+    return meridian_showcase_active() && is_front_page() && is_page() &&
+        get_post_meta(get_queried_object_id(),'_meridian_showcase',true) &&
+        get_post_field('post_name',get_queried_object_id())==='meridian-demo-home';
+}
+function meridian_showcase_route($slug){
+    if($slug==='ministries') return get_post_type_archive_link('md_ministry');
+    if($slug==='staff') return get_post_type_archive_link('md_staff');
+    $slug=['worship'=>'mass-times','give'=>'giving'][$slug]??$slug;
+    $page=get_page_by_path('meridian-demo-'.$slug);
+    if($page && get_post_meta($page->ID,'_meridian_showcase',true)) return get_permalink($page);
+    if(in_array($slug,['bulletins','livestream'],true))return home_url('/').'#showcase-integrations';
+    return meridian_showcase_page_url('about');
+}
+add_action('wp_enqueue_scripts',function(){
+    if(meridian_showcase_active()) wp_enqueue_style('meridian-showcase',get_theme_file_uri('assets/css/showcase.css'),['meridian-responsive'],MERIDIAN_VERSION);
+},30);
+add_filter('meridian/card_placeholder_url',function($url,$id){
+    if(!meridian_showcase_active()||!get_post_meta($id,'_meridian_showcase',true))return $url;
+    if(get_post_type($id)==='md_staff')return get_theme_file_uri('assets/images/showcase-person.svg');
+    $images=['St.Isidore-141-11.jpg','St.Isidore-158-7.jpg','St.Isidore-126-10.jpg','St.Isidore-129-12.jpg'];
+    $slug=get_post_field('post_name',$id);
+    $index=['meridian-demo-advent'=>0,'meridian-demo-volunteers'=>1,'meridian-demo-welcome'=>2,'meridian-demo-faith-formation'=>0,'meridian-demo-outreach'=>1,'meridian-demo-music'=>2,'meridian-demo-youth'=>3][$slug]??0;
+    return 'https://cdn.diocesanweb.org/crossroads/celineshow/wp-content/uploads/2025/10/'.$images[$index];
+},10,2);
+
 function meridian_showcase_page_url($slug) {
     $page = get_page_by_path('meridian-demo-'.$slug);
     return $page && get_post_meta($page->ID,'_meridian_showcase',true) ? get_permalink($page) : home_url('/');
@@ -16,16 +43,16 @@ add_filter('meridian/option_fallback', function($default,$scope,$name) {
     if ($scope === 'meridian_design' && $name === 'md_design_palette') return get_option('meridian_showcase_palette','heritage');
     if ($scope !== 'meridian_site') return $default;
     $data = [
-        'md_site_name'=>'St. Anselm','md_site_subtitle'=>'Catholic Parish · Demonstration',
-        'md_welcome'=>'A welcoming community rooted in Christ · Fictional showcase',
+        'md_site_name'=>'St. Anselm','md_site_subtitle'=>'Catholic Church',
+        'md_welcome'=>'Welcome to our parish family · Fictional showcase',
         'md_footer_text'=>'A fictional Catholic parish created to demonstrate the Meridian theme. All people, schedules and details are illustrative.',
         'md_address'=>"100 Example Lane\nSample City, MI",'md_phone'=>'(989) 555-0100',
         'md_email'=>'office@example.invalid','md_office_hours'=>"Monday–Thursday\n9:00 am–4:00 pm",
         'md_schedule'=>[
-            ['heading'=>'Weekend Mass','day'=>'Saturday','time'=>'4:30 pm'],
-            ['heading'=>'Weekend Mass','day'=>'Sunday','time'=>'8:30 & 10:30 am'],
-            ['heading'=>'Daily Mass','day'=>'Tuesday–Friday','time'=>'8:00 am'],
-            ['heading'=>'Confession','day'=>'Saturday','time'=>'3:30 pm'],
+            ['heading'=>'Weekend Mass','day'=>'Saturday','time'=>'4:00 PM'],
+            ['heading'=>'Weekend Mass','day'=>'Sunday','time'=>'8:30 & 11:00 AM'],
+            ['heading'=>'Daily Mass','day'=>'Monday – Friday','time'=>'8:30 AM'],
+            ['heading'=>'Confession','day'=>'Saturday','time'=>'3:00 – 3:45 PM'],
         ],
         'md_give'=>['url'=>meridian_showcase_page_url('giving'),'title'=>'Give'],
     ];
@@ -46,7 +73,7 @@ function meridian_showcase_admin(){
     if (!current_user_can('manage_options')) return;
     ?>
     <div class="wrap"><h1>Meridian Showcase</h1>
-    <p>Optional fictional parish data for a development site without ACF PRO. Existing content is never overwritten. The regular Meridian Starter and production ACF fields are unchanged.</p>
+    <p>Optional fictional parish data for a development site without ACF PRO. Existing content is never overwritten. While showcase mode is active, the imported demo homepage uses the Astro-inspired presentation template rather than the saved page body. The regular Meridian Starter and production ACF fields are unchanged.</p>
     <?php if (isset($_GET['ready'])) { ?><div class="notice notice-success"><p>Showcase content is ready. <a href="<?php echo esc_url(home_url('/')); ?>">View site</a>.</p></div><?php } ?>
     <?php if (defined('ACF_PRO') && ACF_PRO) { ?><p>ACF PRO is active. Use the regular Meridian Starter instead; showcase fallback settings are disabled.</p></div><?php return; } ?>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
@@ -138,6 +165,9 @@ add_action('admin_post_meridian_showcase',function(){
         'calendar'=>['Calendar','Life at our parish','Example events: Advent prayer evening, community breakfast and choir rehearsal. The production site will use its calendar plugin.'],
         'giving'=>['Giving','Support the mission','This page demonstrates giving content only. No donations are accepted.'],
         'news'=>['News','Parish news','Sample announcements from our fictional community.'],
+        'sacraments'=>['Sacraments','Journey in faith','Discover Baptism, Eucharist, Confirmation, Reconciliation and the sacramental life of the Church. Demonstration content only.'],
+        'bulletins'=>['Bulletins','Weekly bulletins','Bulletin archive placeholder. The production site will use the existing bulletin plugin.'],
+        'livestream'=>['Livestream','Worship with us online','Livestream placeholder. No real broadcast is available on this fictional showcase.'],
     ];
     $ids=[];
     foreach($pages as $slug=>[$title,$heading,$copy]){
