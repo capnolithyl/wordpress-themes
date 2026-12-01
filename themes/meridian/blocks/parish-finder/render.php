@@ -1,0 +1,5 @@
+<?php if(!defined('ABSPATH'))exit; $is_preview=$is_preview??false;
+$override=get_stylesheet_directory().'/blocks/parish-finder/render.php';
+if(is_child_theme()&&is_readable($override)&&realpath($override)!==realpath(__FILE__)){include $override;return;} ?>
+<?php $items=[];foreach(['parish'=>['Find a parish','pin'],'school'=>['Find a school','school'],'job'=>['Find a job','briefcase'],'office'=>['Find an office','people']] as $name=>$info){$link=meridian_block_value($name.'_link');if(is_array($link)&&!empty($link['url']))$items[]=[$info,$link];}if(!$items){meridian_block_empty($is_preview,'Add links to pages supplied by the GIS plugin.');return;} ?>
+<section <?php meridian_block_attrs($block,'section tinted'); ?>><div class="wrap"><?php meridian_block_heading(); ?><div class="card-grid"><?php foreach($items as [$info,$link]){?><article class="plain-card"><span class="quick-icon"><?php echo meridian_icon($info[1]); ?></span><h3><?php echo esc_html($info[0]); ?></h3><?php meridian_link($link,'text-link'); ?></article><?php } ?></div></div></section>

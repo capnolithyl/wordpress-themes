@@ -1,0 +1,58 @@
+name: Validate and deploy themes
+on:
+  push:
+    branches: [main]
+    paths: ['themes/**', 'tests/**', 'scripts/**', '.github/workflows/deploy.yml']
+  pull_request:
+    branches: [main]
+    paths: ['themes/**', 'tests/**', 'scripts/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source
+        run: bash scripts/validate.sh
+      - name: Build installable ZIPs
+        run: bash scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wordpress-themes
+          path: dist/*.zip
+          if-no-files-found: error
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    concurrency:
+      group: wordpress-theme-staging
+      cancel-in-progress: false
+    env:
+      HOSTINGER_HOST: ${{ secrets.HOSTINGER_HOST }}
+      HOSTINGER_USERNAME: ${{ secrets.HOSTINGER_USERNAME }}
+      HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+      HOSTINGER_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+      HOSTINGER_HOST_FINGERPRINT: ${{ secrets.HOSTINGER_HOST_FINGERPRINT }}
+      HOSTINGER_TARGET: ${{ secrets.HOSTINGER_TARGET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check deployment configuration
+        id: config
+        shell: bash
+        run: |
+          for var in HOSTINGER_HOST HOSTINGER_USERNAME HOSTINGER_SSH_PORT HOSTINGER_SSH_KEY HOSTINGER_HOST_FINGERPRINT HOSTINGER_TARGET; do
+            if [[ -z "${!var:-}" ]]; then
+              echo "::notice::Deployment skipped: $var is missing"
+              echo 'ready=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Sync theme files to Hostinger
+        if: steps.config.outputs.ready == 'true'
+        run: bash scripts/deploy-hostinger.sh

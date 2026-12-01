@@ -1,0 +1,4 @@
+<?php if(!defined('ABSPATH'))exit; $is_preview=$is_preview??false;
+$override=get_stylesheet_directory().'/blocks/livestream/render.php';
+if(is_child_theme()&&is_readable($override)&&realpath($override)!==realpath(__FILE__)){include $override;return;} ?>
+<section <?php meridian_block_attrs($block,'section'); ?>><div class="wrap"><?php meridian_block_heading();$url=meridian_block_value('video_url');$embed=(!$is_preview&&$url)?wp_oembed_get(esc_url_raw($url),['width'=>1000,'discover'=>false]):false;if($embed){echo '<div class="wp-block-embed is-type-video">'.$embed.'</div>';}else{?><div class="photo feature-photo"><?php meridian_image(meridian_image_id(meridian_block_value('image'))?:meridian_image_id(meridian_site('md_default_featured'))); ?></div><?php } meridian_link(meridian_block_value('link')?:meridian_site('md_livestream')); ?></div></section>

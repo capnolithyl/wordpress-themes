@@ -1,0 +1,1 @@
+<?php get_header(); ?><main id="main" class="content"><?php while(have_posts()){the_post();meridian_part('page-header');?><article id="post-<?php the_ID(); ?>" <?php post_class('entry-content'); ?>><?php the_content();wp_link_pages(); ?></article><?php } ?></main><?php get_footer(); ?>

@@ -1,0 +1,11 @@
+
+/dist/
+/node_modules/
+/vendor/
+*.zip
+.env
+.env.*
+*.pem
+*.key
+wp-config.php
+.DS_Store

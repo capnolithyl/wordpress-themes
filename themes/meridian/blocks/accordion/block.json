@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/md-accordion",
+  "title": "Accordion / FAQ",
+  "category": "meridian",
+  "icon": "editor-ul",
+  "description": "Meridian Accordion / FAQ module.",
+  "textdomain": "meridian",
+  "acf": {
+    "renderTemplate": "render.php",
+    "blockVersion": 3
+  },
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "color": {
+      "text": false,
+      "background": false,
+      "gradients": false
+    },
+    "typography": {
+      "fontSize": false,
+      "lineHeight": false
+    },
+    "spacing": {
+      "margin": false,
+      "padding": false
+    }
+  },
+  "attributes": {
+    "align": {
+      "type": "string",
+      "default": "full"
+    }
+  }
+}

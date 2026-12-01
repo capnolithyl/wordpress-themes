@@ -1,0 +1,1 @@
+<?php get_header(); ?><main id="main" class="content"><?php meridian_part('page-header',['title'=>'Page not found']); ?><div class="entry-content"><p>We couldn’t find that page. Try searching or return to the home page.</p><?php get_search_form(); ?><a class="button" href="<?php echo esc_url(home_url('/')); ?>">Home</a></div></main><?php get_footer(); ?>

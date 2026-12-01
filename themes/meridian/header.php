@@ -1,0 +1,7 @@
+<?php if (!defined('ABSPATH')) exit; ?><!doctype html>
+<html <?php language_attributes(); ?> id="top"><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><?php wp_head(); ?></head>
+<body <?php body_class(); ?>><?php wp_body_open(); ?><a class="skip" href="#main"><?php esc_html_e('Skip to content','meridian'); ?></a>
+<div class="utility"><div class="wrap utility-inner"><span><?php echo esc_html(meridian_site('md_welcome',get_bloginfo('description'))); ?></span><div><?php meridian_nav('utility'); ?><button class="search-button" data-search-open type="button"><span aria-hidden="true">⌕</span> <?php esc_html_e('Search','meridian'); ?></button></div></div></div>
+<header class="header"><div class="wrap nav-wrap"><?php meridian_part('brand'); ?><button class="mobile-menu" type="button" aria-expanded="false" aria-controls="primary-nav">☰ <?php esc_html_e('Menu','meridian'); ?></button><nav id="primary-nav" aria-label="<?php esc_attr_e('Main navigation','meridian'); ?>"><?php meridian_nav('primary',true); meridian_link(meridian_site('md_give'),'button give'); ?></nav></div></header>
+<dialog class="search-dialog"><div class="dialog-top"><h2><?php esc_html_e('Search this site','meridian'); ?></h2><button type="button" class="close-button" data-search-close aria-label="Close search">✕</button></div><?php get_search_form(); ?></dialog>
+<?php do_action('meridian/after_header'); ?>

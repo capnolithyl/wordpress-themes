@@ -1,3 +1,40 @@
-# WordPress themes
+# WordPress Themes
 
-Shared parent themes and starter child themes. See the repository deployment documentation and individual theme READMEs.
+Reusable, CSS-only WordPress themes and child themes. Each theme has its own installable directory under `themes/`. No WordPress core, uploads, database dumps, commercial plugin packages, or credentials belong in this repository.
+
+## Collection
+
+- `themes/meridian/`: Meridian 0.1.1 parent theme (Catholic parish and diocesan websites).
+- `themes/meridian-child/`: starter child theme, used for the test site; create client-specific copies for production.
+- `tests/meridian/`: dependency-free registration and configuration tests.
+- `scripts/`: shared validation, packaging and deployment tools.
+- `.github/workflows/`: CI and Hostinger staging deployment.
+
+Meridian registers only Ministries (`md_ministry`) and Staff (`md_staff`). Posts are native. GIS owns parishes, schools, offices and jobs; separate plugins provide bulletins and events. Use plugin blocks/shortcodes rather than duplicate CPTs. Other pages use Gutenberg and patterns. ACF PRO is required for Meridian's custom blocks and options. Gravity Forms and Simple Calendar are supported, not bundled. See [Meridian documentation](themes/meridian/README.md).
+
+## Development
+
+Run `bash scripts/validate.sh` with PHP 8.1+, Node and Python 3 installed. It validates every theme's PHP, JS, JSON and runs each smoke test. Add future themes as additional direct children of `themes/`, each with its own style.css and optional child theme. Include a smoke test in `tests/<theme>/smoke.php`.
+
+## Staging: wp.marcusborger.com
+
+Main-branch pushes affecting theme files, scripts, tests or the workflow trigger validation, ZIP packaging and deployment to the existing WordPress installation. Pull requests validate and package without deployment. A manual workflow dispatch on main also works. Each theme is synced separately to its own directory. This never syncs WordPress core, uploads, plugins, other installed themes, or database content. Stale tracked-theme files are removed inside that theme's directory; do not edit those folders directly on staging. Deployments are serialized.
+
+### One-time GitHub setup
+
+Open Settings → Secrets and variables → Actions and create repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| HOSTINGER_HOST | SSH hostname or IP from Hostinger hPanel |
+| HOSTINGER_USERNAME | SSH username |
+| HOSTINGER_SSH_PORT | SSH port from hPanel |
+| HOSTINGER_SSH_KEY | Dedicated private SSH key authorized on that account (unencrypted for CI) |
+| HOSTINGER_HOST_FINGERPRINT | Trusted SSH server public key fingerprint, SHA256:... |
+| HOSTINGER_TARGET | Absolute filesystem path of the **WordPress root** for wp.marcusborger.com, containing wp-includes and wp-content (not the themes directory) |
+
+Enable SSH access in hPanel and authorize the deployment public key. Confirm the actual document root in hPanel or through SSH; do not assume a path or reuse the static portfolio site's deployment target. Obtain the server fingerprint through a trusted Hostinger source or an already verified SSH connection, not an unverified first scan. The workflow refuses to connect if the scanned key does not match the configured fingerprint. Hostinger must have rsync installed and the account must have write access to wp-content/themes.
+
+After secrets are configured, run the **Validate and deploy themes** workflow manually from the Actions tab on main. Missing secrets leave deployment skipped, not successful. On the first deployment install licensed ACF PRO and any needed plugins through WordPress, then activate Meridian Child under Appearance → Themes and run Appearance → Meridian Starter. Activation and database changes are intentionally manual; deployment updates files only. If a theme is already active, new files take effect on deployment. Clear host/cache plugin caches if needed. Check the site and wp-admin after each deployment.
+
+ZIPs are available in workflow artifacts even without deployment credentials. Revert a faulty commit on main to redeploy the prior source. Keep Hostinger backups and test updates before releasing them to production; this pipeline targets the development site only, not client sites.

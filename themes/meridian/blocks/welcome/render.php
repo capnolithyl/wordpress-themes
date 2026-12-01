@@ -1,0 +1,4 @@
+<?php if(!defined('ABSPATH'))exit; $is_preview=$is_preview??false;
+$override=get_stylesheet_directory().'/blocks/welcome/render.php';
+if(is_child_theme()&&is_readable($override)&&realpath($override)!==realpath(__FILE__)){include $override;return;} ?>
+<section <?php meridian_block_attrs($block,'section'); ?>><div class="wrap welcome-grid"><div><?php meridian_block_heading(); ?><div class="photo welcome-photo"><?php meridian_image(meridian_image_id(meridian_block_value('image'))?:meridian_image_id(meridian_site('md_default_featured'))); ?></div><?php meridian_link(meridian_block_value('link'),'text-link'); ?></div><div><?php if(meridian_site('md_schedule',[]))meridian_part('schedule',['title'=>meridian_block_value('schedule_title','Mass & Confession'),'link'=>meridian_block_value('schedule_link')]);else meridian_block_empty($is_preview,'Add worship times in Site Information.'); ?></div></div></section>
