@@ -7,7 +7,7 @@ $route=static fn($slug)=>esc_url(meridian_showcase_route($slug));
 <section class="v-hero">
     <div class="v-hero-image"><img src="<?php echo esc_url($photo.'St.Isidore-118-7.jpg'); ?>" alt="" fetchpriority="high"><div class="v-image-caption"><span></span> Faith in every season.</div></div>
     <div class="v-hero-content"><div class="v-kicker"><span></span> A Catholic community · All are welcome</div>
-        <h1>Faith for<br>real <em>life.</em></h1>
+        <h1><span class="v-title-line"><span>Faith for</span></span> <span class="v-title-line"><span>real <em>life.</em></span></span></h1>
         <p>Find your people. Discover your purpose. Encounter Christ in the everyday. There’s a place for you here.</p>
         <div class="v-actions"><a class="v-button v-lime" href="<?php echo $route('worship'); ?>">Come this Sunday <?php echo $arrow; ?></a><a class="v-button v-ghost" href="<?php echo $route('about'); ?>">Get to know us <?php echo $arrow; ?></a></div>
         <div class="v-hero-index"><span>01 / 03</span><span>Worship. Belong. Grow.</span></div>
