@@ -26,4 +26,11 @@ check(mb_gallery_preview_path('/meridian/ministries/?md_category=7&utm_source=te
 check(mb_gallery_preview_path('/vesper/','meridian'),'/meridian/');
 check(mb_gallery_preview_path('/vesper/?s=Mass+times','meridian'),'/meridian/?s=Mass%20times');
 check(mb_gallery_preview_path('/vesper/','unknown'),'/');
+$_SERVER['REQUEST_URI']='/aureum/ministries/?md_category=7';
+check(mb_gallery_request_slug(),'aureum');
+check(mb_gallery_home_url('https://wp.marcusborger.com/'),'https://wp.marcusborger.com/aureum/');
+check(mb_gallery_home_url('https://wp.marcusborger.com/vesper/staff/'),'https://wp.marcusborger.com/aureum/staff/');
+check(mb_gallery_preview_path('/aureum/ministries/?md_category=7','vesper'),'/vesper/ministries/?md_category=7');
+check(mb_gallery_preview_path('/meridian/staff/','aureum'),'/aureum/staff/');
+unset($_SERVER['REQUEST_URI']);
 echo "PASS: gallery URL scoping, legacy redirects and landing route isolation\n";

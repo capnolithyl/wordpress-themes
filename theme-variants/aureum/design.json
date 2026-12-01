@@ -1,0 +1,62 @@
+{
+  "default_palette": "cathedral",
+  "heading_weight": "400",
+  "palettes": {
+    "heritage": [
+      "Sacred Forest",
+      "#263a30",
+      "#e8e6d8",
+      "#b39a60",
+      "#f7f3e9",
+      "#252c25"
+    ],
+    "marian": [
+      "Marian Indigo",
+      "#24304c",
+      "#e7e9ed",
+      "#c0a16b",
+      "#faf6ee",
+      "#252a38"
+    ],
+    "cathedral": [
+      "Cathedral Burgundy",
+      "#592b3b",
+      "#eae0d7",
+      "#c5a36b",
+      "#f8f3e9",
+      "#30262a"
+    ],
+    "abbey": [
+      "Monastic Earth",
+      "#4e392c",
+      "#e9decd",
+      "#b99959",
+      "#faf4e7",
+      "#382c23"
+    ],
+    "violet": [
+      "Lenten Violet",
+      "#45324f",
+      "#e9e1eb",
+      "#c8af78",
+      "#fbf6f0",
+      "#322936"
+    ],
+    "navy": [
+      "Nocturne",
+      "#242329",
+      "#e9e4da",
+      "#c4a777",
+      "#f8f5ee",
+      "#28252a"
+    ]
+  },
+  "fonts": {
+    "classic": "'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif",
+    "humanist": "Georgia, 'Times New Roman', serif",
+    "system": "system-ui, sans-serif",
+    "arial": "Arial, Helvetica, sans-serif",
+    "book": "'Palatino Linotype', Palatino, Georgia, serif",
+    "times": "'Times New Roman', serif"
+  }
+}

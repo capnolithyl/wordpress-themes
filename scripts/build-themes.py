@@ -29,7 +29,7 @@ for source in sorted(VARIANTS.iterdir()):
             raise RuntimeError(f"Invalid design manifest for {slug}")
         theme_json = out / "theme.json"
         data = json.loads(theme_json.read_text())
-        data["styles"]["elements"]["heading"]["typography"]["fontWeight"] = "750"
+        data["styles"]["elements"]["heading"]["typography"]["fontWeight"] = design.get("heading_weight", "750")
         theme_json.write_text(json.dumps(data, indent=2) + "\n")
         (out / ".generated-theme").write_text("Generated from themes/meridian and theme-variants/" + slug + "\n")
         if dest.exists():

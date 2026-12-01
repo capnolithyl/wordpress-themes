@@ -8,8 +8,9 @@ if (!defined('ABSPATH')) exit;
 function mb_gallery_staging(): bool {
     return (bool) preg_match('~^https?://wp\.marcusborger\.com/?$~i', (string)get_option('siteurl'));
 }
+function mb_gallery_shared_themes(): array { return ['meridian','vesper','aureum']; }
 function mb_gallery_route_slug($path): string {
-    return preg_match('~^/vesper(?:/|$)~',(string)$path)?'vesper':'meridian';
+    return preg_match('~^/(vesper|aureum)(?:/|$)~',(string)$path,$m)?$m[1]:'meridian';
 }
 function mb_gallery_request_slug(): string {
     return mb_gallery_route_slug(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH));
@@ -17,7 +18,7 @@ function mb_gallery_request_slug(): string {
 function mb_gallery_prefixed_url($url) {
     if (!preg_match('~^(https?://wp\.marcusborger\.com)(?=/|[?#]|$)(.*)$~i', (string)$url, $m)) return $url;
     $slug=mb_gallery_request_slug();
-    $path=preg_replace('~^/(?:meridian|vesper)(?=/|[?#]|$)~','',$m[2]);
+    $path=preg_replace('~^/(?:meridian|vesper|aureum)(?=/|[?#]|$)~','',$m[2]);
     return $m[1].'/'.$slug.$path;
 }
 function mb_gallery_home_url($url, $path = '', $scheme = null, $blog_id = null) {
@@ -28,12 +29,13 @@ function mb_gallery_home_url($url, $path = '', $scheme = null, $blog_id = null) 
 add_filter('home_url','mb_gallery_home_url',90,4);
 // Public, request-scoped design comparison. Do not switch the stored active theme.
 add_action('muplugins_loaded',function(){
-    if(!mb_gallery_staging()||mb_gallery_request_slug()!=='vesper'||!in_array($_SERVER['REQUEST_METHOD']??'GET',['GET','HEAD'],true)||is_admin())return;
-    if(get_option('template')!=='meridian'||!is_file(WP_CONTENT_DIR.'/themes/vesper/style.css'))return;
+    $slug=mb_gallery_request_slug();
+    if(!mb_gallery_staging()||$slug==='meridian'||!in_array($_SERVER['REQUEST_METHOD']??'GET',['GET','HEAD'],true)||is_admin())return;
+    if(get_option('template')!=='meridian'||!is_file(WP_CONTENT_DIR.'/themes/'.$slug.'/style.css'))return;
     $base_stylesheet=get_option('stylesheet');
-    add_filter('pre_option_template',static fn()=> 'vesper');
-    add_filter('pre_option_stylesheet',static fn()=> 'vesper');
-    add_filter('pre_option_theme_mods_vesper',static fn()=>get_option('theme_mods_'.$base_stylesheet,[]));
+    add_filter('pre_option_template',static fn()=> $slug);
+    add_filter('pre_option_stylesheet',static fn()=> $slug);
+    add_filter('pre_option_theme_mods_'.$slug,static fn()=>get_option('theme_mods_'.$base_stylesheet,[]));
     if(!defined('DONOTCACHEPAGE'))define('DONOTCACHEPAGE',true);
     add_filter('wp_robots',static function($robots){$robots['noindex']=true;return $robots;});
 });
@@ -48,7 +50,7 @@ function mb_gallery_catalog(): array {
         if(!is_string($slug)||!preg_match('/^[a-z0-9][a-z0-9-]*$/D',$slug))continue;
         $theme=wp_get_theme($slug);
         if(!$theme->exists()||$theme->parent())continue;
-        $shared=in_array(get_template(),['meridian','vesper'],true);
+        $shared=in_array(get_template(),mb_gallery_shared_themes(),true);
         $active=$slug==='meridian' && $shared;
         $independent=$slug!=='meridian' && is_file(ABSPATH.$slug.'/wp-load.php') && is_file(ABSPATH.$slug.'/index.php');
         $themes[]=[
@@ -59,7 +61,7 @@ function mb_gallery_catalog(): array {
             'category'=>$entry['category']??'WordPress theme',
             'image'=>$entry['image']??'',
             'accent'=>sanitize_hex_color($entry['accent']??'')?:'#53665c',
-            'live'=>$active||$independent||($slug==='vesper'&&$shared&&is_file(ABSPATH.'vesper/index.php')),
+            'live'=>$active||$independent||($slug!=='meridian'&&in_array($slug,mb_gallery_shared_themes(),true)&&$shared&&is_file(ABSPATH.$slug.'/index.php')),
             'url'=>mb_gallery_root_url().$slug.'/',
         ];
     }
@@ -67,9 +69,9 @@ function mb_gallery_catalog(): array {
 }
 // Switch between the shared-data previews on the corresponding content URL.
 function mb_gallery_preview_path($request,$slug): string {
-    if(!in_array($slug,['meridian','vesper'],true))return '/';
+    if(!in_array($slug,mb_gallery_shared_themes(),true))return '/';
     $path=parse_url($request,PHP_URL_PATH);
-    $suffix=is_string($path)?preg_replace('~^/(?:meridian|vesper)(?=/|$)~','',$path):'';
+    $suffix=is_string($path)?preg_replace('~^/(?:meridian|vesper|aureum)(?=/|$)~','',$path):'';
     if(!is_string($suffix)||($suffix!==''&&!str_starts_with($suffix,'/'))||str_starts_with($suffix,'//'))$suffix='';
     $query=parse_url($request,PHP_URL_QUERY);
     parse_str(is_string($query)?$query:'',$params);
@@ -83,7 +85,7 @@ function mb_gallery_preview_links(): array {
     foreach(mb_gallery_catalog() as $entry){
         if(!$entry['live'])continue;
         $slug=$entry['slug'];
-        $url=in_array($slug,['meridian','vesper'],true)?rtrim(mb_gallery_root_url(),'/').mb_gallery_preview_path($request,$slug):$entry['url'];
+        $url=in_array($slug,mb_gallery_shared_themes(),true)?rtrim(mb_gallery_root_url(),'/').mb_gallery_preview_path($request,$slug):$entry['url'];
         $links[]=['slug'=>$slug,'name'=>$entry['name'],'url'=>$url];
     }
     return $links;
@@ -99,7 +101,7 @@ add_filter('nav_menu_link_attributes',function($atts){
     if(!is_array($parts))return $atts;
     if(!empty($parts['host'])&&strtolower($parts['host'])!=='wp.marcusborger.com')return $atts;
     $path=$parts['path']??'';
-    if(mb_gallery_legacy_path($path)||preg_match('~^/(?:meridian|vesper)(?:/|$)~',$path)||($path==='/'&&!isset($parts['query']))){
+    if(mb_gallery_legacy_path($path)||preg_match('~^/(?:meridian|vesper|aureum)(?:/|$)~',$path)||($path==='/'&&!isset($parts['query']))){
         $atts['href']=mb_gallery_prefixed_url(!empty($parts['host'])?$atts['href']:rtrim(mb_gallery_root_url(),'/').$atts['href']);
     }
     return $atts;

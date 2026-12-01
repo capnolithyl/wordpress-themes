@@ -77,3 +77,7 @@ Appearance → Showcase Content imports shared fictional data. Appearance → Me
 ### Frontend design preview
 
 When showcase mode is enabled, a floating Design preview panel lets visitors try palettes, individual colors, fonts and text size. Overrides are stored only in per-theme browser sessionStorage and never written to WordPress. Reset removes that theme's preview and restores saved settings. On shared-data staging routes the theme links preserve the corresponding content path and supported search/category query. Full theme switches use regular navigation; palette previews are immediate. No preview controls appear when showcase mode is disabled.
+
+## Aureum
+
+Aureum is a cathedral-inspired standalone variant with its own design manifest and motion. The staging `/aureum/` route shares fictional content with Meridian and Vesper, not design settings. CI builds and deploys it automatically; its independent Appearance → Aureum Design screen and public design preview are discovered from the manifest and catalog.
