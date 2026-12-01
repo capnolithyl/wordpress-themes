@@ -4,6 +4,8 @@ error_reporting(E_ALL); set_error_handler(function($severity,$message,$file,$lin
 define('ABSPATH', __DIR__.'/');
 $root=dirname(__DIR__,2).'/themes/meridian';
 $actions=[];$filters=[];$types=['post'=>(object)['name'=>'post','labels'=>(object)['name'=>'Posts'],'cap'=>(object)['edit_posts'=>'edit_posts','edit_others_posts'=>'edit_others_posts']]];$taxes=['category'];$groups=[];$blocks=[];$patterns=[];$options_pages=[];$store=[];$admin=true;
+function add_shortcode($tag,$callback){$GLOBALS['shortcodes'][$tag]=$callback;}
+function get_page_by_path(...$args){return null;}
 function add_action($hook,$callback,$priority=10,$args=1){$GLOBALS['actions'][$hook][$priority][]=$callback;}
 function add_filter($hook,$callback,$priority=10,$args=1){$GLOBALS['filters'][$hook][$priority][]=$callback;}
 function do_action($hook,...$args){$c=$GLOBALS['actions'][$hook]??[];ksort($c);foreach($c as $set)foreach($set as $fn)$fn(...$args);}
@@ -25,4 +27,9 @@ assert_that(meridian_theme_tokens()['primary']==='#243f38','Default palette');$s
 $admin=false;assert_that(apply_filters('acf/pre_update_value',null,'evil','meridian_design',['name'=>'md_design_primary'])===false,'Protected design ACF write blocked');assert_that(apply_filters('pre_update_option','new','meridian_dev_md_dev_fa_version','old')==='old','Protected WP option write blocked');$admin=true;assert_that(apply_filters('acf/pre_update_value',null,'new','meridian_design',['name'=>'md_design_primary'])===null,'Admin allowed');
 $store['meridian_site_md_default_featured']=10;$store['meridian_type_md_staff_md_archive_featured']=20;$store['thumbnail_123']=30;assert_that(meridian_thumbnail_id(123)===30,'Native featured image wins');unset($store['thumbnail_123']);assert_that(meridian_thumbnail_id(123)===20,'Type fallback');unset($store['meridian_type_md_staff_md_archive_featured']);assert_that(meridian_thumbnail_id(123)===10,'Global fallback');$store['meridian_site_md_default_header']=40;$store['123_md_header_image']=50;assert_that(meridian_header_image_id()===50,'Separate page header');unset($store['123_md_header_image']);assert_that(meridian_header_image_id()===40,'Global page header fallback');
 $store['meridian_type_post_md_archive_terms']=false;assert_that(meridian_type_setting('post','md_archive_terms',1)===false,'Explicit false settings preserved');
+assert_that(isset($GLOBALS['shortcodes']['meridian_showcase']),'Showcase shortcode registered');
+assert_that(meridian_site('md_site_name','Real parish')==='Real parish','Showcase disabled by default');
+$store['meridian_showcase_enabled']=1;assert_that(meridian_site('md_site_name','Real parish')==='St. Anselm','Opt-in fictional identity');
+$store['meridian_site_md_site_name']='Real parish';assert_that(meridian_site('md_site_name')==='Real parish','ACF content takes priority');unset($store['meridian_site_md_site_name']);
+define('ACF_PRO',true);assert_that(!meridian_showcase_active(),'Showcase fallbacks disabled with ACF Pro');
 echo 'PASS: 2 CPTs, 3 taxonomies, 18 blocks, 10 patterns, 6 settings pages, '.count($seen).' unique ACF field keys; token, permission, and image fallbacks.' . PHP_EOL;
