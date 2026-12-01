@@ -53,3 +53,30 @@ for style in "${themes[@]}"; do
   ssh -F "$tmp/config" theme-staging "test -f '$dest/style.css'"
 done
 echo 'Theme files deployed. WordPress activation, database, plugins and uploads untouched.'
+
+
+# Staging-only gallery. Keep WP core and the database in place. Refuse to replace an
+# existing independent installation or an unmanaged front controller.
+gallery="$target/wp-content/mu-plugins"
+gallery_dir="$gallery/theme-gallery"
+shim="$target/meridian/index.php"
+ssh -F "$tmp/config" theme-staging "test ! -L '$gallery' && test ! -L '$gallery_dir' && test ! -L '$gallery/theme-gallery.php' && test ! -L '$target/meridian' && test ! -L '$shim' && test ! -e '$target/meridian/wp-load.php' && { test ! -e '$shim' || grep -q 'Theme Studio managed Meridian front controller' '$shim'; } && { test ! -e '$gallery/theme-gallery.php' || grep -q 'Plugin Name: Theme Gallery (staging only)' '$gallery/theme-gallery.php'; } && mkdir -p '$gallery_dir' '$target/meridian'"
+mkdir -p "$tmp/gallery"
+cp staging/theme-gallery/gallery.php staging/theme-gallery/gallery.css "$tmp/gallery/"
+python3 scripts/build-gallery.py "$tmp/gallery/catalog.json"
+echo 'Deploying staging theme gallery'
+rsync -rtz --delay-updates -e "ssh -F $tmp/config" "$tmp/gallery/" "theme-staging:$gallery_dir/"
+rsync -rtz --delay-updates -e "ssh -F $tmp/config" staging/meridian/index.php "theme-staging:$shim"
+rsync -rtz --delay-updates -e "ssh -F $tmp/config" staging/theme-gallery.php "theme-staging:$gallery/theme-gallery.php"
+echo 'Theme gallery deployed; WordPress core, stored URLs and database untouched.'
+# Public checks are informational: HTTP caches or access restrictions can hide fresh deployments.
+for path in / /meridian/ /meridian/ministries/; do
+  marker='id="theme-gallery"'
+  [[ "$path" == /meridian/ ]] && marker='meridian-showcase-home'
+  [[ "$path" == /meridian/ministries/ ]] && marker='data-md-archive="md_ministry"'
+  if curl -fsSL --max-time 20 "https://wp.marcusborger.com$path" -o "$tmp/page.html" && grep -q "$marker" "$tmp/page.html"; then
+    echo "Verified public route $path"
+  else
+    echo "::warning::Could not verify public route $path; check caching and routing in browser"
+  fi
+done

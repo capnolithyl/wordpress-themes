@@ -38,3 +38,30 @@ Enable SSH access in hPanel and authorize the deployment public key. Confirm the
 After secrets are configured, run the **Validate and deploy themes** workflow manually from the Actions tab on main. Missing secrets leave deployment skipped, not successful. On the first deployment install licensed ACF PRO and any needed plugins through WordPress, then activate Meridian Child under Appearance → Themes and run Appearance → Meridian Starter. Activation and database changes are intentionally manual; deployment updates files only. If a theme is already active, new files take effect on deployment. Clear host/cache plugin caches if needed. Check the site and wp-admin after each deployment.
 
 ZIPs are available in workflow artifacts even without deployment credentials. Revert a faulty commit on main to redeploy the prior source. Keep Hostinger backups and test updates before releasing them to production; this pipeline targets the development site only, not client sites.
+
+
+## Theme Studio gallery
+
+The staging root is a gallery, independent of any theme ZIP. Meridian is served at
+https://wp.marcusborger.com/meridian/ using the existing WordPress installation.
+WordPress core, plugins, uploads, database and admin remain at their existing
+locations (wp-admin at the root). A staging-only MU plugin scopes front-end
+home URLs to /meridian/ and renders the root gallery. A tiny front controller
+in /meridian/ boots the original WordPress installation; old ministry/staff
+and demo-page paths redirect to their prefixed equivalents.
+
+The deployment builds the gallery catalog automatically from every parent
+theme in the repository. Child themes and unmanaged WordPress themes are
+excluded. Optional presentation metadata lives in staging/catalog/<slug>.json.
+Meridian is live when Meridian or its child is active. For another parent
+theme, provision its own WordPress installation in /<slug>/, install/activate
+that theme and seed its content. The card is shown as in development until
+an independent installation is present. Do not globally switch the active
+theme of the existing Meridian site. Future installation provisioning and
+deployments to those installations require their own explicit setup.
+
+Gallery files are deployed only to staging; they are not in distributable theme
+ZIPs. To roll back the gallery, remove wp-content/mu-plugins/theme-gallery.php
+and the managed /meridian/index.php front controller (do not remove the
+WordPress root). Existing site URLs and data are not modified. The root gallery
+is noindex; old URLs use temporary redirects during staging.

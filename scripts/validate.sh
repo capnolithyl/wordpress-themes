@@ -15,4 +15,10 @@ for style in "${themes[@]}"; do
   while IFS= read -r -d '' file; do python3 -m json.tool "$file" >/dev/null; done < <(find "$theme" -type f -name '*.json' -print0)
   if [[ -n "$(find "$theme" -type l -print -quit)" ]]; then echo 'Theme symlinks are not allowed'; exit 1; fi
 done
+find staging -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+bash -n scripts/deploy-hostinger.sh
+catalog="$(mktemp)"
+trap 'rm -f "$catalog"' EXIT
+python3 scripts/build-gallery.py "$catalog"
+python3 -m json.tool "$catalog" >/dev/null
 for test in tests/*/smoke.php; do php "$test"; done

@@ -2,10 +2,10 @@ name: Validate and deploy themes
 on:
   push:
     branches: [main]
-    paths: ['themes/**', 'tests/**', 'scripts/**', '.github/workflows/deploy.yml']
+    paths: ['themes/**', 'staging/**', 'tests/**', 'scripts/**', '.github/workflows/deploy.yml']
   pull_request:
     branches: [main]
-    paths: ['themes/**', 'tests/**', 'scripts/**', '.github/workflows/deploy.yml']
+    paths: ['themes/**', 'staging/**', 'tests/**', 'scripts/**', '.github/workflows/deploy.yml']
   workflow_dispatch:
 
 permissions:
@@ -53,6 +53,6 @@ jobs:
             fi
           done
           echo 'ready=true' >> "$GITHUB_OUTPUT"
-      - name: Sync theme files to Hostinger
+      - name: Sync themes and staging gallery to Hostinger
         if: steps.config.outputs.ready == 'true'
         run: bash scripts/deploy-hostinger.sh
