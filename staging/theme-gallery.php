@@ -48,7 +48,8 @@ function mb_gallery_catalog(): array {
         if(!is_string($slug)||!preg_match('/^[a-z0-9][a-z0-9-]*$/D',$slug))continue;
         $theme=wp_get_theme($slug);
         if(!$theme->exists()||$theme->parent())continue;
-        $active=$slug==='meridian' && get_template()==='meridian';
+        $shared=in_array(get_template(),['meridian','vesper'],true);
+        $active=$slug==='meridian' && $shared;
         $independent=$slug!=='meridian' && is_file(ABSPATH.$slug.'/wp-load.php') && is_file(ABSPATH.$slug.'/index.php');
         $themes[]=[
             'slug'=>$slug,
@@ -58,12 +59,36 @@ function mb_gallery_catalog(): array {
             'category'=>$entry['category']??'WordPress theme',
             'image'=>$entry['image']??'',
             'accent'=>sanitize_hex_color($entry['accent']??'')?:'#53665c',
-            'live'=>$active||$independent||($slug==='vesper'&&get_template()==='meridian'&&is_file(ABSPATH.'vesper/index.php')),
+            'live'=>$active||$independent||($slug==='vesper'&&$shared&&is_file(ABSPATH.'vesper/index.php')),
             'url'=>mb_gallery_root_url().$slug.'/',
         ];
     }
     return $themes;
 }
+// Switch between the shared-data previews on the corresponding content URL.
+function mb_gallery_preview_path($request,$slug): string {
+    if(!in_array($slug,['meridian','vesper'],true))return '/';
+    $path=parse_url($request,PHP_URL_PATH);
+    $suffix=is_string($path)?preg_replace('~^/(?:meridian|vesper)(?=/|$)~','',$path):'';
+    if(!is_string($suffix)||($suffix!==''&&!str_starts_with($suffix,'/'))||str_starts_with($suffix,'//'))$suffix='';
+    $query=parse_url($request,PHP_URL_QUERY);
+    parse_str(is_string($query)?$query:'',$params);
+    $params=array_filter(array_intersect_key($params,array_flip(['md_category','s','paged','page'])), 'is_scalar');
+    return '/'.$slug.($suffix?:'/').($params?'?'.http_build_query($params,'','&',PHP_QUERY_RFC3986):'');
+}
+function mb_gallery_preview_links(): array {
+    if(!mb_gallery_staging())return [];
+    $request=wp_unslash($_SERVER['REQUEST_URI']??'/');
+    $links=[];
+    foreach(mb_gallery_catalog() as $entry){
+        if(!$entry['live'])continue;
+        $slug=$entry['slug'];
+        $url=in_array($slug,['meridian','vesper'],true)?rtrim(mb_gallery_root_url(),'/').mb_gallery_preview_path($request,$slug):$entry['url'];
+        $links[]=['slug'=>$slug,'name'=>$entry['name'],'url'=>$url];
+    }
+    return $links;
+}
+
 function mb_gallery_legacy_path($path): bool {
     return (bool)preg_match('~^/(?:ministries|staff|category|tag|meridian-demo-[a-z0-9-]+)(?:/|$)~',$path);
 }

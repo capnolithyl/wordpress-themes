@@ -22,4 +22,8 @@ check(mb_gallery_request_slug(),'vesper');
 check(mb_gallery_home_url('https://wp.marcusborger.com/'),'https://wp.marcusborger.com/vesper/');
 check(mb_gallery_home_url('https://wp.marcusborger.com/meridian/staff/'),'https://wp.marcusborger.com/vesper/staff/');
 unset($_SERVER['REQUEST_URI']);
+check(mb_gallery_preview_path('/meridian/ministries/?md_category=7&utm_source=test','vesper'),'/vesper/ministries/?md_category=7');
+check(mb_gallery_preview_path('/vesper/','meridian'),'/meridian/');
+check(mb_gallery_preview_path('/vesper/?s=Mass+times','meridian'),'/meridian/?s=Mass%20times');
+check(mb_gallery_preview_path('/vesper/','unknown'),'/');
 echo "PASS: gallery URL scoping, legacy redirects and landing route isolation\n";

@@ -217,3 +217,5 @@ add_action('admin_post_meridian_showcase',function(){
 });
 
 require_once __DIR__.'/showcase-design.php';
+
+require_once __DIR__.'/showcase-preview.php';

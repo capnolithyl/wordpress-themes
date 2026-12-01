@@ -73,3 +73,7 @@ is noindex; old URLs use temporary redirects during staging.
 ## Independent showcase appearance
 
 Appearance → Showcase Content imports shared fictional data. Appearance → Meridian Design and Vesper Design edit theme-specific palettes, colors, fonts, sizing, corners and spacing without ACF PRO. Parent themes with a `design.json` manifest receive their own design screen automatically. The old shared palette is retained as a Meridian-only fallback; Vesper defaults to Electric Blue. Each theme has its own native option. Production ACF settings are separate and unchanged in storage.
+
+### Frontend design preview
+
+When showcase mode is enabled, a floating Design preview panel lets visitors try palettes, individual colors, fonts and text size. Overrides are stored only in per-theme browser sessionStorage and never written to WordPress. Reset removes that theme's preview and restores saved settings. On shared-data staging routes the theme links preserve the corresponding content path and supported search/category query. Full theme switches use regular navigation; palette previews are immediate. No preview controls appear when showcase mode is disabled.
