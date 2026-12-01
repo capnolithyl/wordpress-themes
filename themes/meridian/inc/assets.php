@@ -3,10 +3,11 @@ if (!defined('ABSPATH')) exit;
 function meridian_library_url($name,$default,$version){return apply_filters('meridian/library_url',$default,$name,$version);}
 function meridian_version($key,$default){$v=meridian_dev($key,$default);return preg_match('/^\d+\.\d+\.\d+$/D',(string)$v)?$v:$default;}
 add_action('wp_enqueue_scripts',function(){
- $last=[];foreach(['tokens','base','layout','components','blocks','integrations','responsive','motion'] as $file){$h='meridian-'.$file;wp_enqueue_style($h,get_theme_file_uri('assets/css/'.$file.'.css'),$last,MERIDIAN_VERSION);$last=[$h];}
+ $last=[];foreach(['tokens','base','layout','components','blocks','integrations','responsive','motion','header'] as $file){$h='meridian-'.$file;wp_enqueue_style($h,get_theme_file_uri('assets/css/'.$file.'.css'),$last,MERIDIAN_VERSION);$last=[$h];}
  wp_add_inline_style('meridian-tokens',meridian_token_css());
  if(is_child_theme())wp_enqueue_style('meridian-child',get_stylesheet_uri(),$last,wp_get_theme()->get('Version'));
  wp_enqueue_script('meridian-site',get_theme_file_uri('assets/js/site.js'),[],MERIDIAN_VERSION,true);
+ wp_enqueue_script('meridian-header',get_theme_file_uri('assets/js/header.js'),[],MERIDIAN_VERSION,true);
  wp_enqueue_script('meridian-motion',get_theme_file_uri('assets/js/motion.js'),[],MERIDIAN_VERSION,true);
  if(is_post_type_archive(array_keys(meridian_types())))wp_enqueue_script('meridian-archive',get_theme_file_uri('assets/js/archive.js'),[],MERIDIAN_VERSION,true);
  if(!meridian_dev('disable_fa',false)){$v=meridian_version('fa_version','6.7.2');wp_enqueue_style('meridian-fa',meridian_library_url('fontawesome-css','https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@'.$v.'/css/all.min.css',$v),[],$v);}
