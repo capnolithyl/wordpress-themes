@@ -32,7 +32,6 @@
 .aureum-theme .content-card .photo{aspect-ratio:1.5}
 .aureum-theme .content-card.staff .photo{aspect-ratio:4/5}
 .aureum-theme .archive-main .term-filters a{border-radius:var(--radius);font-family:system-ui,sans-serif;font-size:.8rem}
-.aureum-theme .entry-content>p:first-of-type::first-letter{float:left;font:400 3.5em/.86 var(--heading);color:var(--primary);margin:.07em .13em 0 0}
 .aureum-theme .site-footer{background:var(--au-dark);color:#f9f5eb;border-top:4px double var(--accent)}
 .aureum-theme .site-footer .brand strong,.aureum-theme .site-footer .text-link{color:inherit}
 .aureum-theme .site-footer .brand .crest{color:var(--accent)}
@@ -93,7 +92,8 @@
 .au-welcome h2 em{color:var(--primary)}
 .au-small-rule{height:1px;width:90px;background:var(--accent);margin:0 0 25px}
 .au-welcome-copy p:not(.au-kicker){font-size:1.03rem;line-height:1.78;margin:0 0 18px}
-.au-drop::first-letter{float:left;font:400 3.7em/.78 var(--heading);color:var(--primary);margin:.08em .13em 0 0}
+.aureum-theme p.au-drop{display:flow-root}
+.aureum-theme .au-drop::first-letter{float:left;font:400 2.8em/.9 var(--heading);color:var(--primary);margin:.08em .14em 0 0}
 .au-welcome-copy .au-text{margin-top:12px}
 .au-worship{background:var(--au-dark);color:#fff;position:relative;isolation:isolate;border-block:4px double var(--accent)}
 .au-worship-pattern{position:absolute;width:min(600px,55vw);height:auto;aspect-ratio:1;left:-15%;top:50%;translate:0 -50%;z-index:-1;color:var(--accent);opacity:.12;pointer-events:none}
