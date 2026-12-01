@@ -36,7 +36,9 @@ Host theme-staging
   BatchMode yes
   ConnectTimeout 20
 EOF
-ssh -F "$tmp/config" theme-staging "test -f '$target/wp-includes/version.php' && test -d '$target/wp-content/themes' && test ! -L '$target/wp-content/themes' && test -w '$target/wp-content/themes' && command -v rsync >/dev/null"
+echo 'Verifying SSH access and WordPress installation'
+ssh -F "$tmp/config" theme-staging "test -f '$target/wp-includes/version.php' || { echo 'HOSTINGER_TARGET is not a WordPress root' >&2; exit 1; }; test -d '$target/wp-content/themes' && test ! -L '$target/wp-content/themes' && test -w '$target/wp-content/themes' || { echo 'WordPress themes directory is missing, a symlink, or not writable' >&2; exit 1; }; command -v rsync >/dev/null || { echo 'rsync is not available on the server' >&2; exit 1; }"
+echo 'SSH and WordPress directory checks passed'
 shopt -s nullglob
 themes=(themes/*/style.css)
 (("${#themes[@]}" > 0))
