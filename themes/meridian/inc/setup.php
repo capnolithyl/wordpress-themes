@@ -19,12 +19,14 @@ add_action('after_setup_theme', function () {
 function meridian_can_design(): bool { return current_user_can('manage_options'); }
 function meridian_site($name, $default = '') { return meridian_option('meridian_site', $name, $default); }
 function meridian_option($scope, $name, $default = '') {
+    $default = apply_filters('meridian/option_fallback', $default, $scope, $name);
     if (!function_exists('get_field')) return $default;
     $value = get_field($name, $scope);
     if ($value === false && get_option($scope.'_'.$name, null) !== null) return false;
     return ($value === null || $value === false || $value === '') ? $default : $value;
 }
 function meridian_field($name, $id = false, $default = '') {
+    $default = apply_filters('meridian/field_fallback', $default, $name, $id);
     if (!function_exists('get_field')) return $default;
     $value = get_field($name, $id);
     if ($value === false && function_exists('get_field_object')) { $field = get_field_object($name, $id, false, false); if (($field['type'] ?? '') === 'true_false') return false; }
