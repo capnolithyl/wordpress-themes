@@ -1,14 +1,21 @@
 <?php
 if (!defined('ABSPATH')) exit;
-function meridian_palettes(): array { return [
- 'heritage'=>['Heritage Green','#243f38','#e9eee8','#a47735','#faf8f3','#26352f'],
- 'marian'=>['Marian Blue','#233f67','#e8eef7','#a8823e','#fbfaf6','#24334b'],
- 'cathedral'=>['Cathedral Burgundy','#692c3b','#f2e7e7','#ae813f','#fcf8f4','#392c30'],
- 'abbey'=>['Abbey Earth','#554237','#eee6d9','#9b6b2e','#fcf8ef','#382f27'],
- 'violet'=>['Liturgical Violet','#4e3a64','#eee9f4','#b28a49','#fbf9fc','#312b3a'],
- 'navy'=>['Classic Navy','#20364a','#e9eef1','#b18b4e','#ffffff','#253744'],
- ]; }
-function meridian_fonts(): array { return ['classic'=>"Georgia, 'Times New Roman', serif",'humanist'=>"'Trebuchet MS', Arial, sans-serif",'system'=>"system-ui, sans-serif",'arial'=>"Arial, Helvetica, sans-serif",'book'=>"'Palatino Linotype', Palatino, Georgia, serif",'times'=>"'Times New Roman', serif"]; }
+function meridian_design_manifest($directory=null): array {
+    static $cache=[];
+    $directory=$directory??get_template_directory();
+    if(isset($cache[$directory]))return $cache[$directory];
+    $path=$directory.'/design.json';
+    $data=is_readable($path)?json_decode(file_get_contents($path),true):null;
+    if(!is_array($data)||empty($data['palettes'])||empty($data['fonts'])||!isset($data['palettes'][$data['default_palette']??'']))return [];
+    return $cache[$directory]=$data;
+}
+function meridian_palettes(): array {
+    return meridian_design_manifest()['palettes']??['heritage'=>['Heritage Green','#243f38','#e9eee8','#a47735','#faf8f3','#26352f']];
+}
+function meridian_default_palette(): string {return meridian_design_manifest()['default_palette']??'heritage';}
+function meridian_fonts(): array {
+    return meridian_design_manifest()['fonts']??['classic'=>"Georgia, serif",'humanist'=>"system-ui, sans-serif"];
+}
 add_action('acf/init', function () {
     if (!function_exists('acf_add_options_page')) return;
     acf_add_options_page(['page_title'=>'Site Information','menu_title'=>'Site Information','menu_slug'=>'meridian-site','capability'=>'edit_pages','post_id'=>'meridian_site','autoload'=>true,'redirect'=>false,'icon_url'=>'dashicons-admin-site-alt3']);
@@ -30,7 +37,13 @@ add_filter('acf/validate_value', function($valid,$value,$field){
     return $valid;
 },10,3);
 add_filter('acf/settings/show_admin', function($show){ return $show && meridian_can_design(); });
-function meridian_design($key,$default=''){return meridian_option('meridian_design','md_design_'.$key,$default);}
+function meridian_design($key,$default=''){
+    if(meridian_showcase_active()){
+        $values=meridian_showcase_design_values(get_template(),meridian_design_manifest());
+        return $values[$key]??$default;
+    }
+    return meridian_option('meridian_design','md_design_'.$key,$default);
+}
 function meridian_dev($key,$default=''){return meridian_option('meridian_dev','md_dev_'.$key,$default);}
 function meridian_contrast_text($hex) {
     $v = array_map(static function($c){$c=hexdec($c)/255;return $c<=0.04045?$c/12.92:pow(($c+0.055)/1.055,2.4);},str_split(substr($hex,1),2));
@@ -38,7 +51,7 @@ function meridian_contrast_text($hex) {
     return (($l+.05)/.05) > (1.05/($l+.05)) ? '#111111' : '#ffffff';
 }
 function meridian_theme_tokens(): array {
-    $palettes=meridian_palettes(); $preset=meridian_design('palette','heritage'); $p=$palettes[$preset]??$palettes['heritage'];
+    $palettes=meridian_palettes(); $preset=meridian_design('palette',meridian_default_palette()); $p=$palettes[$preset]??$palettes[meridian_default_palette()];
     $out=[]; foreach (['primary','secondary','accent','background','ink'] as $i=>$name) {
         $custom=meridian_design($name,''); $out[$name]=sanitize_hex_color($custom) ?: $p[$i+1];
         if (strlen($out[$name])===4) $out[$name]='#'.$out[$name][1].$out[$name][1].$out[$name][2].$out[$name][2].$out[$name][3].$out[$name][3];

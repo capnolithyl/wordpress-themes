@@ -40,7 +40,6 @@ function meridian_showcase_page_url($slug) {
 }
 add_filter('meridian/option_fallback', function($default,$scope,$name) {
     if (!meridian_showcase_active()) return $default;
-    if ($scope === 'meridian_design' && $name === 'md_design_palette') return get_option('meridian_showcase_palette','heritage');
     if ($scope !== 'meridian_site') return $default;
     $data = [
         'md_site_name'=>'St. Anselm','md_site_subtitle'=>'Catholic Church',
@@ -67,22 +66,21 @@ add_filter('meridian/field_fallback', function($default,$name,$id) {
     return $value === '' ? $default : $value;
 },10,3);
 add_action('admin_menu',function(){
-    add_theme_page('Meridian Showcase','Meridian Showcase','manage_options','meridian-showcase','meridian_showcase_admin');
+    add_theme_page('Showcase Content','Showcase Content','manage_options','meridian-showcase','meridian_showcase_admin');
 });
 function meridian_showcase_admin(){
     if (!current_user_can('manage_options')) return;
     ?>
-    <div class="wrap"><h1>Meridian Showcase</h1>
-    <p>Optional fictional parish data for a development site without ACF PRO. Existing content is never overwritten. While showcase mode is active, the imported demo homepage uses the Astro-inspired presentation template rather than the saved page body. The regular Meridian Starter and production ACF fields are unchanged.</p>
+    <div class="wrap"><h1>Showcase Content</h1>
+    <p>Shared fictional parish data for all theme showcases on this installation. Manage appearance separately under Appearance → each theme's Design page. Existing content is never overwritten. While showcase mode is active, the imported demo homepage uses the Astro-inspired presentation template rather than the saved page body. The regular Meridian Starter and production ACF fields are unchanged.</p>
     <?php if (isset($_GET['ready'])) { ?><div class="notice notice-success"><p>Showcase content is ready. <a href="<?php echo esc_url(home_url('/')); ?>">View site</a>.</p></div><?php } ?>
     <?php if (defined('ACF_PRO') && ACF_PRO) { ?><p>ACF PRO is active. Use the regular Meridian Starter instead; showcase fallback settings are disabled.</p></div><?php return; } ?>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
     <?php wp_nonce_field('meridian_showcase'); ?>
     <input type="hidden" name="action" value="meridian_showcase">
-    <p><label for="md-demo-palette">Demo palette</label> <select id="md-demo-palette" name="palette"><?php foreach(meridian_palettes() as $key=>$p){ ?><option value="<?php echo esc_attr($key); ?>" <?php selected(get_option('meridian_showcase_palette','heritage'),$key); ?>><?php echo esc_html($p[0]); ?></option><?php } ?></select></p>
     <p><label><input type="checkbox" name="set_home" value="1" checked> Set the demo homepage and news page as the front page and posts page.</label></p>
     <p><label><input type="checkbox" name="set_menu" value="1" checked> Assign the demo navigation to the primary and footer menus.</label></p>
-    <?php submit_button('Install / update showcase settings'); ?>
+    <?php submit_button('Install / update shared demo content'); ?>
     </form>
     <p>Re-running imports only missing demo entries; it preserves edits. Demo posts/pages are marked internally and have meridian-demo- slugs. Uncheck the options above to preserve existing homepage or menu assignments.</p>
     <?php if(get_option('meridian_showcase_enabled')) { ?><hr><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><?php wp_nonce_field('meridian_showcase'); ?><input type="hidden" name="action" value="meridian_showcase_disable"><?php submit_button('Disable fictional fallback settings','secondary'); ?></form><p>This disables the fictional identity and schedules; imported content and menu assignments remain for manual editing or removal.</p><?php } ?>
@@ -156,8 +154,6 @@ add_action('admin_post_meridian_showcase',function(){
     if(!current_user_can('manage_options')) wp_die('Not permitted.');
     check_admin_referer('meridian_showcase');
     if(defined('ACF_PRO') && ACF_PRO) wp_die('Use Meridian Starter with ACF PRO.');
-    $palette=sanitize_key(wp_unslash($_POST['palette']??'heritage'));
-    update_option('meridian_showcase_palette',isset(meridian_palettes()[$palette])?$palette:'heritage',false);
     $pages=[
         'about'=>['About our parish','A community of faith','St. Anselm is a fictional parish for demonstrating the Meridian theme. Explore a welcoming community of prayer, service and fellowship.'],
         'mass-times'=>['Mass Times','Worship with us','All schedules shown here are illustrative, not real service times.'],
@@ -219,3 +215,5 @@ add_action('admin_post_meridian_showcase',function(){
     flush_rewrite_rules(false);
     wp_safe_redirect(add_query_arg('ready',1,admin_url('themes.php?page=meridian-showcase')));exit;
 });
+
+require_once __DIR__.'/showcase-design.php';

@@ -20,7 +20,7 @@ add_action('acf/init', function(){
   meridian_repeat('md_primary_links','Main navigation',[meridian_link_f('link','Link'),meridian_repeat('children','Submenu links',[meridian_link_f('link','Link')],15)],20),meridian_repeat('md_utility_links','Utility navigation',[meridian_link_f('link','Link')],8),meridian_repeat('md_footer_links','Footer navigation',[meridian_link_f('link','Link')],20),
  ],meridian_loc('options_page','meridian-site'));
  $pal=[];foreach(meridian_palettes() as $k=>$v)$pal[$k]=$v[0];$fonts=[];foreach(meridian_fonts() as $k=>$v)$fonts[$k]=$v;
- $design=[meridian_select('md_design_palette','Palette',$pal,'heritage')];
+ $design=[meridian_select('md_design_palette','Palette',$pal,meridian_default_palette())];
  foreach(['primary','secondary','accent','background','ink'] as $name)$design[]=meridian_f('md_design_'.$name,ucfirst($name).' override','color_picker',['instructions'=>'Leave empty to use the selected palette.']);
  $design=array_merge($design,[meridian_select('md_design_heading','Heading font',$fonts,'classic'),meridian_select('md_design_body','Body font',$fonts,'humanist'),meridian_f('md_design_size','Base font size (px)','number',['min'=>16,'max'=>22,'default_value'=>18]),meridian_select('md_design_corners','Corners',['soft'=>'Soft','square'=>'Square','round'=>'Rounded'],'soft'),meridian_select('md_design_spacing','Section spacing',['balanced'=>'Balanced','compact'=>'Compact','airy'=>'Airy'],'balanced'),meridian_select('md_design_hero','Default hero style',['split'=>'Split','wide'=>'Full width'],'split')]);
  meridian_group('design','Design tokens',$design,meridian_loc('options_page','meridian-theme'));

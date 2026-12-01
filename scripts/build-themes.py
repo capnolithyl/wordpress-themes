@@ -23,20 +23,10 @@ for source in sorted(VARIANTS.iterdir()):
         boot.write_text(boot.read_text().replace("'starter','admin','showcase']", "'starter','admin','showcase','variant']"))
         if "'variant'" not in boot.read_text():
             raise RuntimeError("Shared bootstrap changed")
-        # Theme-specific defaults are applied at build time; existing ACF field IDs stay compatible.
-        settings = out / "inc/settings.php"
-        s = settings.read_text()
-        palettes = json.loads((source / "design.json").read_text())
-        for key, values in palettes.items():
-            import re
-            line = " '" + key + "'=>[" + ",".join("'" + val + "'" for val in values) + "],"
-            s, n = re.subn(r"^ '" + re.escape(key) + r"'=>\[.*?\],$", lambda _: line, s, flags=re.M)
-            if n != 1:
-                raise RuntimeError(f"Shared palette missing: {key}")
-        s = s.replace("Georgia, 'Times New Roman', serif", "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", 1)
-        s = s.replace("'Trebuchet MS', Arial, sans-serif", "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", 1)
-        settings.write_text(s)
-        (out / "design.json").unlink()
+        # The same manifest drives the frontend, native showcase settings and ACF choices.
+        design = json.loads((out / "design.json").read_text())
+        if design["default_palette"] not in design["palettes"] or not design["fonts"]:
+            raise RuntimeError(f"Invalid design manifest for {slug}")
         theme_json = out / "theme.json"
         data = json.loads(theme_json.read_text())
         data["styles"]["elements"]["heading"]["typography"]["fontWeight"] = "750"
