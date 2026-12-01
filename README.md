@@ -65,3 +65,7 @@ ZIPs. To roll back the gallery, remove wp-content/mu-plugins/theme-gallery.php
 and the managed /meridian/index.php front controller (do not remove the
 WordPress root). Existing site URLs and data are not modified. The root gallery
 is noindex; old URLs use temporary redirects during staging.
+
+## Vesper and shared theme builds
+
+`theme-variants/vesper/` contains Vesper's independent design. `python3 scripts/build-themes.py` assembles a standalone `themes/vesper/` using the common Meridian functionality and the Vesper overrides. CI builds, validates, packages and deploys it automatically. Never edit the generated folder. Vesper's public `/vesper/` route selects its template only for that read-only frontend request and uses the existing fictional content. Admin remains Meridian; separate production installs have independent settings. This is an intentional shared-data exception for side-by-side church design comparisons. Other future themes may have separate installations as described above.

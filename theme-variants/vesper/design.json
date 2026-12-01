@@ -1,0 +1,50 @@
+{
+  "heritage": [
+    "Electric Olive",
+    "#172824",
+    "#e9eee3",
+    "#d4ef73",
+    "#f7f8f3",
+    "#182824"
+  ],
+  "marian": [
+    "Electric Blue",
+    "#192947",
+    "#e8eefb",
+    "#98bbff",
+    "#f7f9ff",
+    "#192947"
+  ],
+  "cathedral": [
+    "Coral",
+    "#39262c",
+    "#f9e9e6",
+    "#ffb69e",
+    "#fff9f6",
+    "#39262c"
+  ],
+  "abbey": [
+    "Apricot",
+    "#3d2d25",
+    "#f4ebe0",
+    "#ffc982",
+    "#fffbf4",
+    "#3d2d25"
+  ],
+  "violet": [
+    "Digital Lavender",
+    "#29203e",
+    "#eee8f8",
+    "#c6b1ff",
+    "#fcfaff",
+    "#29203e"
+  ],
+  "navy": [
+    "Monochrome",
+    "#20272b",
+    "#e8edec",
+    "#d5e2da",
+    "#fafbf9",
+    "#20272b"
+  ]
+}

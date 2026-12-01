@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 scripts/build-themes.py
 shopt -s nullglob
 themes=(themes/*/style.css)
 (("${#themes[@]}" > 0)) || { echo 'No themes found'; exit 1; }
